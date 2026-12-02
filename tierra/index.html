@@ -37,7 +37,23 @@ h1 span{color:var(--acc)}
 .filtros select.on{border-color:var(--acc);color:var(--acc)}
 .barra{padding:6px 16px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
 .link-btn{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;padding:0;cursor:pointer;text-decoration:underline}
-#mapa{height:260px;margin:12px 16px 0;border-radius:12px;border:1px solid var(--line);background:var(--sur);z-index:0}
+#mapa-caja{position:relative;margin:12px 16px 0}
+#mapa{height:62vh;min-height:340px;max-height:560px;border-radius:14px;border:1px solid var(--line);background:var(--sur);z-index:0}
+.mapa-ctl{position:absolute;top:10px;right:10px;z-index:2;display:flex;border-radius:999px;overflow:hidden;border:1px solid #111714}
+.mapa-ctl button{min-height:40px;padding:0 14px;border:0;background:rgba(17,23,20,.85);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.mapa-ctl button[aria-pressed="true"]{background:var(--acc);color:#111714}
+.mapa-btn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#111714;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.mapa-btn.der{left:auto;right:10px;bottom:auto;top:58px;transform:none;background:rgba(17,23,20,.85);color:#fff;font-weight:600;font-size:14px;min-height:40px}
+.pin-wrap{overflow:visible}
+.pin{position:absolute;transform:translate(-50%,-50%);background:var(--acc);color:#111714;font:700 13px/1 var(--body);padding:6px 9px;border-radius:999px;border:2px solid #111714;white-space:nowrap;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer}
+.leaflet-popup-content{margin:0}
+.leaflet-popup-content-wrapper{padding:0;overflow:hidden;border-radius:12px}
+.pop{display:flex;flex-direction:column;color:#111714;text-decoration:none;font-family:var(--body);width:200px}
+.pop img{width:200px;height:120px;object-fit:cover;display:block}
+.pop b{padding:8px 10px 0;font-size:15px}
+.pop span{padding:2px 10px 0;font-size:13px;color:#444}
+.pop em{padding:6px 10px 10px;font-style:normal;font-weight:700;font-size:13px;color:#8a5a00}
+.mini{height:300px;border-radius:12px;border:1px solid var(--line);background:var(--sur);z-index:0}
 .mapa-nota{margin:6px 16px 0;font-size:12px;color:var(--mut)}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:28px 18px;padding:20px 0 30px}
 .card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;min-width:0}
@@ -91,7 +107,7 @@ body.en-ficha #ficha{display:block}
 #visor img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px}
 #visor button{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;cursor:pointer}
 #aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 14px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:92vw;overflow-wrap:anywhere}
-@media(min-width:760px){.filtros{grid-template-columns:repeat(4,minmax(0,1fr))}#mapa{height:380px}.lista{padding-inline:16px}.card .ph{border-radius:12px}.card .tx{padding:0}}
+@media(min-width:760px){.filtros{grid-template-columns:repeat(4,minmax(0,1fr))}#mapa{max-height:600px}.lista{padding-inline:16px}.card .ph{border-radius:12px}.card .tx{padding:0}}
 </style>
 </head>
 <body>
@@ -112,7 +128,13 @@ body.en-ficha #ficha{display:block}
       <label>Precio por m² hasta<select id="f-m2max"></select></label>
     </section>
     <div class="barra"><span id="cuenta" aria-live="polite"></span><span><button class="link-btn" id="limpiar" type="button" hidden>Quitar filtros</button> <button class="link-btn" id="copiar-busqueda" type="button">Copiar link de esta búsqueda</button></span></div>
-    <div id="mapa" role="region" aria-label="Mapa con los terrenos"></div>
+    <div id="mapa-caja">
+      <div id="mapa" role="region" aria-label="Mapa con los terrenos"></div>
+      <div class="mapa-ctl"><button type="button" data-base="sat" aria-pressed="true">Satélite</button><button type="button" data-base="calles" aria-pressed="false">Calles</button></div>
+      <button type="button" class="mapa-btn" id="mapa-tapa">Mover el mapa</button>
+      <button type="button" class="mapa-btn" id="mapa-listo" hidden>Listo</button>
+      <button type="button" class="mapa-btn der" id="mapa-todos" hidden></button>
+    </div>
     <p class="mapa-nota" id="mapa-nota" hidden></p>
     <section class="lista" id="lista"></section>
   </main>
@@ -656,8 +678,8 @@ const TERRENOS = [
   "contra": "Tiene precio de desarrollo urbano, no de loteo económico. El plano tiene rumbos y medidas; a confirmar si es el georreferenciado.",
   "alerta": "",
   "maps": "https://maps.app.goo.gl/PW5RDAQtMXmpVWe88",
-  "lat": null,
-  "lng": null,
+  "lat": -25.191694,
+  "lng": -57.626889,
   "fotos": [
    {
     "s": "img/12-rialto.jpg",
@@ -776,29 +798,60 @@ function copiar(txt, ok) {
 $("#copiar-busqueda").addEventListener("click", () => { ev("copiar-busqueda"); copiar(BASE + queryFiltros(), "Link copiado"); });
 
 // ---------- Mapa
-let mapa = null, capa = null, sinFondo = false;
+let mapa = null, capaPins = null, baseSat = null, baseCalles = null, mini = null;
+const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ROT = "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}";
+const VIA = "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}";
+const CALLES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+function capasBase() {
+  return {
+    sat: L.layerGroup([L.tileLayer(SAT, { maxZoom: 18, attribution: "Imágenes © Esri" }), L.tileLayer(VIA, { maxZoom: 18, opacity: .8 }), L.tileLayer(ROT, { maxZoom: 18 })]),
+    calles: L.tileLayer(CALLES, { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap © CARTO" })
+  };
+}
+const pin = t => L.divIcon({ className: "pin-wrap", html: `<span class="pin">${haTxt(t)}</span>`, iconSize: [0, 0] });
+const mediana = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+function encuadrar(con, todos) {
+  if (!con.length) { mapa.setView([-25.3, -57.4], 8); return 0; }
+  const mla = mediana(con.map(t => t.lat)), mlo = mediana(con.map(t => t.lng));
+  const cerca = todos ? con : con.filter(t => Math.abs(t.lat - mla) < 1.6 && Math.abs(t.lng - mlo) < 1.6);
+  mapa.fitBounds(L.latLngBounds(cerca.map(t => [t.lat, t.lng])).pad(0.18), { maxZoom: 13 });
+  return con.length - cerca.length;
+}
 function pintarMapa(l) {
   const con = l.filter(t => t.lat != null);
-  if (!window.L) { $("#mapa").style.display = "none"; return; }
+  if (!window.L) { $("#mapa-caja").style.display = "none"; return; }
   if (!mapa) {
-    mapa = L.map("mapa", { scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imágenes © Esri" })
-      .on("tileerror", () => { if (!sinFondo) { sinFondo = true; const n = $("#mapa-nota"); n.hidden = false; n.textContent = "El fondo satelital no cargó en esta vista. Los puntos marcan la ubicación de cada terreno."; } }).addTo(mapa);
-    capa = L.layerGroup().addTo(mapa);
+    mapa = L.map("mapa", { scrollWheelZoom: false, dragging: false, touchZoom: false, doubleClickZoom: false });
+    const b = capasBase(); baseSat = b.sat; baseCalles = b.calles; baseSat.addTo(mapa);
+    capaPins = L.layerGroup().addTo(mapa);
   }
-  capa.clearLayers();
-  con.forEach(t => L.circleMarker([t.lat, t.lng], { radius: 9, color: "#111714", weight: 2, fillColor: "#E3A440", fillOpacity: 1 }).bindTooltip(t.nombre + " · " + haTxt(t)).on("click", () => { location.hash = t.id; }).addTo(capa));
-  if (con.length) mapa.fitBounds(L.latLngBounds(con.map(t => [t.lat, t.lng])).pad(0.25), { maxZoom: 12 }); else mapa.setView([-25.3, -57.6], 7);
-  const faltan = l.length - con.length;
-  if (faltan > 0 && !sinFondo) { const n = $("#mapa-nota"); n.hidden = false; n.textContent = faltan + (faltan === 1 ? " terreno de la lista no está en el mapa" : " terrenos de la lista no están en el mapa") + ": su ubicación está en la ficha."; }
-  else if (!sinFondo) $("#mapa-nota").hidden = true;
+  capaPins.clearLayers();
+  con.forEach(t => L.marker([t.lat, t.lng], { icon: pin(t), title: t.nombre })
+    .bindPopup(`<a class="pop" href="#${t.id}"><img src="${esc(t.fotos[0].s)}" alt=""><b>${esc(t.nombre)}</b><span>${haTxt(t)} · ${esc(precioMain(t))}</span><em>Ver ficha →</em></a>`, { closeButton: false, minWidth: 200, maxWidth: 200 })
+    .on("click", () => ev("mapa-" + t.id)).addTo(capaPins));
+  const fuera = encuadrar(con, false), b = $("#mapa-todos");
+  b.hidden = fuera === 0; b.textContent = "Ver los " + con.length + " en el mapa";
+  const faltan = l.length - con.length, n = $("#mapa-nota");
+  n.hidden = faltan === 0;
+  n.textContent = faltan + (faltan === 1 ? " terreno de la lista todavía no tiene ubicación exacta" : " terrenos de la lista todavía no tienen ubicación exacta") + ": el link de Google Maps está en su ficha.";
 }
+function activarMapa(si) { if (!mapa) return; ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom"].forEach(k => mapa[k][si ? "enable" : "disable"]()); $("#mapa-tapa").hidden = si; $("#mapa-listo").hidden = !si; if (si) ev("mapa-mover"); }
+$("#mapa-tapa").addEventListener("click", () => activarMapa(true));
+$("#mapa-listo").addEventListener("click", () => activarMapa(false));
+$("#mapa-todos").addEventListener("click", () => { encuadrar(filtrados().filter(t => t.lat != null), true); $("#mapa-todos").hidden = true; });
+document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click", () => {
+  if (!mapa) return; const sat = b.dataset.base === "sat";
+  mapa.removeLayer(sat ? baseCalles : baseSat); (sat ? baseSat : baseCalles).addTo(mapa);
+  document.querySelectorAll("[data-base]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); ev("mapa-" + b.dataset.base);
+}));
 
 // ---------- Ficha
 function ficha(t) {
   const n = t.fotos.length;
   const figs = t.fotos.map((f, i) => `<figure><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(f.p)}${n > 1 ? " · " + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
   const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
+  const tienePlano = t.fotos.some(f => f.plano);
   const msj = `Hola Max, me interesa el terreno de ${haTxt(t)} en ${t.nombre}. ${linkFicha(t)}`;
   return `<div class="gal"><div class="gal-top"><a class="pill" href="#terrenos">← Terrenos</a><button class="pill" type="button" id="copiar-ficha">Copiar link</button></div>
   ${n > 1 ? '<button class="gal-nav prev" type="button" aria-label="Foto anterior">‹</button><button class="gal-nav next" type="button" aria-label="Foto siguiente">›</button>' : ""}
@@ -814,9 +867,10 @@ function ficha(t) {
     <div class="pc"><p><b class="ok">Lo bueno.</b> ${esc(t.pro)}</p><p><b class="no">Lo que hay que saber.</b> ${esc(t.contra)}</p></div>
     <div class="filas">
       <div><span>Título</span><span>${esc(t.tit)}<small>Informado por el asesor captador</small></span></div>
-      <div><span>Plano georreferenciado</span><span>${esc(t.geo || "Sin dato")}</span></div>
+      <div><span>Plano georreferenciado</span><span>${esc(t.geo || "Sin dato")}${tienePlano ? "" : "<small>Todavía no lo tenemos para mostrar: se lo pedimos al asesor</small>"}</span></div>
       <div><span>Ubicación</span><span><a href="${esc(t.maps)}" target="_blank" rel="noopener" id="ver-maps">Abrir en Google Maps</a></span></div>
     </div>
+    ${t.lat != null ? '<div id="mini" class="mini" role="region" aria-label="Ubicación del terreno"></div><p class="fuente" style="margin-top:-10px">Ubicación según el pin que pasó el asesor. Las medidas exactas son las del plano.</p>' : ""}
     <p class="fuente">Datos informados por el propietario o su asesor. Antes de avanzar se pide el informe de dominio. Guaraníes convertidos a Gs 6.000 por dólar.</p>
     <p class="fuente"><b style="color:var(--ink)">Max Mendelzon · Century 21 Wilson-Chihan</b></p>
   </div>
@@ -825,9 +879,11 @@ function ficha(t) {
 function ruta() {
   const id = decodeURIComponent(location.hash.replace(/^#/, ""));
   const t = VIS.find(x => x.id === id);
+  if (mini) { mini.remove(); mini = null; }
   if (!t) { document.body.classList.remove("en-ficha"); document.title = "Tierra a la Vista Paraguay"; if (id === "terrenos") { const m = $("#terrenos"); if (m) m.scrollIntoView(); } if (mapa) setTimeout(() => mapa.invalidateSize(), 50); return; }
   $("#ficha").innerHTML = ficha(t); document.body.classList.add("en-ficha"); window.scrollTo(0, 0);
   document.title = t.nombre + " · " + haTxt(t) + " · Tierra a la Vista Paraguay"; ev("terreno-" + t.id);
+  if (t.lat != null && window.L) { mini = L.map("mini", { scrollWheelZoom: false, dragging: false, touchZoom: false, doubleClickZoom: false }).setView([t.lat, t.lng], 15); capasBase().sat.addTo(mini); L.marker([t.lat, t.lng], { icon: pin(t) }).addTo(mini); }
   const g = $("#gal"), mover = d => g.scrollBy({ left: d * g.clientWidth, behavior: "smooth" });
   const p = document.querySelector(".gal-nav.prev"), s = document.querySelector(".gal-nav.next");
   if (p) { p.addEventListener("click", () => mover(-1)); s.addEventListener("click", () => mover(1)); }
