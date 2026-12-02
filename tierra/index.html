@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tierra a la Vista Paraguay</title>
+<meta name="description" content="Terrenos para lotear o desarrollar en Paraguay, elegidos uno por uno. Ubicación, plano y precio reales.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tierra a la Vista Paraguay">
+<meta property="og:description" content="Terrenos para lotear o desarrollar, elegidos uno por uno. Ubicación, plano y precio reales.">
+<meta property="og:image" content="https://inmo-mmr.github.io/tierra/img/08-aceval.jpg">
+<meta property="og:url" content="https://inmo-mmr.github.io/tierra/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--bg:#111714;--sur:#18211C;--line:#2F3A34;--ink:#EEF0EA;--mut:#A3AEA6;--acc:#E3A440;--wa:#25D366;--warn:#F08A6C;--disp:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+a{color:var(--acc)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto}
+.hero{position:relative;min-height:74vh;display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,23,20,.25) 0%,rgba(17,23,20,0) 30%,rgba(17,23,20,.96) 100%)}
+.hero-in{position:relative;z-index:1;padding:0 22px 30px;display:flex;flex-direction:column;gap:12px;max-width:640px}
+h1{margin:0;font-family:var(--disp);font-weight:800;font-size:clamp(44px,12vw,72px);line-height:.98;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+.hero p{margin:0;color:#D5DAD2}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;background:var(--acc);color:#111714;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.filtros{padding:22px 16px 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);min-width:0}
+.filtros select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--sur);padding:0 10px;font-weight:500;font-size:15px;width:100%}
+.filtros select.on{border-color:var(--acc);color:var(--acc)}
+.barra{padding:6px 16px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
+.link-btn{background:none;border:0;color:var(--acc);font-weight:600;min-height:44px;padding:0;cursor:pointer;text-decoration:underline}
+#mapa{height:260px;margin:12px 16px 0;border-radius:12px;border:1px solid var(--line);background:var(--sur);z-index:0}
+.mapa-nota{margin:6px 16px 0;font-size:12px;color:var(--mut)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:28px 18px;padding:20px 0 30px}
+.card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.card .ph{position:relative;aspect-ratio:16/10;background:#F4F2ED;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph img.plano{object-fit:contain}
+.card .tx{padding:0 16px;display:flex;flex-direction:column;gap:2px}
+.card b{font-family:var(--disp);font-size:24px;line-height:1.1}
+.card .ln{color:var(--mut)}
+.card .ln strong{color:var(--ink)}
+.etq{position:absolute;top:12px;left:16px;display:flex;gap:6px;flex-wrap:wrap}
+.etq span,.tag{background:var(--acc);color:#111714;font-weight:700;font-size:12px;padding:4px 9px;border-radius:6px}
+.tag.al,.etq span.al{background:var(--warn)}
+.vacio{padding:30px 16px;color:var(--mut)}
+footer{padding:18px 16px 34px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+footer b{color:var(--ink);font-size:14px}
+#ficha{display:none;padding-bottom:96px}
+body.en-ficha #home{display:none}
+body.en-ficha #ficha{display:block}
+.gal{position:relative}
+.gal-sc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal-sc::-webkit-scrollbar{display:none}
+.gal-sc figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;position:relative;height:min(62vh,460px);background:#F4F2ED}
+.gal-sc img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-sc img.plano{object-fit:contain}
+.gal-sc figcaption{position:absolute;left:10px;bottom:10px;background:rgba(17,23,20,.8);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px}
+.gal-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
+.pill{background:rgba(17,23,20,.8);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(17,23,20,.8);color:#fff;font-size:20px;cursor:pointer}
+.gal-nav.prev{left:8px}.gal-nav.next{right:8px}
+.f-in{padding:18px 16px;display:flex;flex-direction:column;gap:18px;max-width:760px;margin:0 auto}
+.f-in h2{margin:0;font-family:var(--disp);font-weight:800;font-size:34px;line-height:1.02}
+.f-in .lugar{color:#D5DAD2;margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nums div{background:var(--sur);padding:12px;min-width:0}
+.nums small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.nums strong{display:block;font-family:var(--disp);font-size:clamp(20px,6vw,26px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.nums em{font-style:normal;font-size:12px;color:var(--mut)}
+.pc p{margin:0 0 10px}
+.pc b.ok{color:var(--acc)}.pc b.no{color:var(--warn)}
+.filas{border-top:1px solid var(--line)}
+.filas div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.filas span:last-child{text-align:right;max-width:62%}
+.filas small{display:block;color:var(--mut)}
+.fuente{font-size:13px;color:var(--mut);margin:0}
+.wa-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px 18px;background:rgba(17,23,20,.96);border-top:1px solid var(--line);z-index:5}
+.wa-bar a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:var(--wa);color:#0B1F12;font-weight:700;font-size:17px;text-decoration:none;max-width:728px;margin:0 auto}
+#visor{position:fixed;inset:0;z-index:20;background:rgba(5,8,6,.95);display:none;align-items:center;justify-content:center;padding:12px}
+#visor.on{display:flex}
+#visor img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:8px}
+#visor button{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;cursor:pointer}
+#aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 14px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:92vw;overflow-wrap:anywhere}
+@media(min-width:760px){.filtros{grid-template-columns:repeat(4,minmax(0,1fr))}#mapa{height:380px}.lista{padding-inline:16px}.card .ph{border-radius:12px}.card .tx{padding:0}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header class="hero">
+    <img src="img/08-aceval.jpg" alt="Vista aérea de un terreno con lagunas y monte en Benjamín Aceval">
+    <div class="hero-in">
+      <h1>Tierra a la Vista <span>Paraguay</span></h1>
+      <p>Terrenos para lotear o desarrollar, elegidos uno por uno. Ubicación, plano y precio reales.</p>
+      <a class="btn" href="#terrenos" style="align-self:flex-start">Ver los terrenos ↓</a>
+    </div>
+  </header>
+  <main class="wrap" id="terrenos">
+    <section class="filtros" aria-label="Filtros">
+      <label>Hectáreas<select id="f-ha"></select></label>
+      <label>Zona<select id="f-zona"></select></label>
+      <label>Precio total hasta<select id="f-pmax"></select></label>
+      <label>Precio por m² hasta<select id="f-m2max"></select></label>
+    </section>
+    <div class="barra"><span id="cuenta" aria-live="polite"></span><span><button class="link-btn" id="limpiar" type="button" hidden>Quitar filtros</button> <button class="link-btn" id="copiar-busqueda" type="button">Copiar link de esta búsqueda</button></span></div>
+    <div id="mapa" role="region" aria-label="Mapa con los terrenos"></div>
+    <p class="mapa-nota" id="mapa-nota" hidden></p>
+    <section class="lista" id="lista"></section>
+  </main>
+  <footer class="wrap">
+    <b>Max Mendelzon · Century 21 Wilson-Chihan</b>
+    <span>WhatsApp 0981 290 892</span>
+    <span>Precios y datos informados por los propietarios o sus asesores. La situación del título es la que informó cada asesor y se verifica con el informe de dominio antes de avanzar. Guaraníes convertidos a Gs 6.000 por dólar.</span>
+  </footer>
+</div>
+<div id="ficha"></div>
+<div id="visor" role="dialog" aria-label="Imagen ampliada"><button type="button" aria-label="Cerrar">×</button><img alt=""></div>
+<div id="aviso" role="status"></div>
+<script src="leaflet.js"></script>
+<script>
+const WA = "595981290892";
+const BASE = "https://inmo-mmr.github.io/tierra/";
+const GC = ""; // código de GoatCounter (ej. "tierra"); vacío = sin medición
+const LANZAMIENTO = "2026-12-02";
+const ZONAS = [{"id":"cordillera","nombre":"Cordillera"},{"id":"paraguari","nombre":"Paraguarí"},{"id":"caaguazu","nombre":"Caaguazú"},{"id":"central","nombre":"Central"},{"id":"boqueron","nombre":"Boquerón (Chaco)"},{"id":"hayes","nombre":"Presidente Hayes"}];
+const TERRENOS = [
+ {
+  "id": "caacupe-km-60",
+  "nombre": "Caacupé",
+  "zona": "cordillera",
+  "zonaNombre": "Cordillera",
+  "lugar": "Km 60, sobre Ruta Circunvalación",
+  "ha": 6.7772,
+  "supNota": "2 fracciones separadas por la ruta: B-1 de 4 ha 324 m² y B-2 de 2 ha 7.448 m²",
+  "medidas": "B-1: 179 × 165–296 m · B-2: 179 × 76–185 m",
+  "medidasNota": "Según plano. Sobre la ruta: unos 226 m la B-1 y unos 218 m la B-2. La B-1 tiene además 296 m sobre calle lateral y la B-2, 179 m sobre calle al fondo",
+  "precioTxt": "Gs 2.372 millones",
+  "gs": true,
+  "usd": 395337,
+  "usdM2": 5.83,
+  "precioNota": "Se venden juntas o por separado",
+  "precioAntTxt": "",
+  "tit": "Al día, listo para transferir",
+  "tituloOK": true,
+  "geo": "Sí (plano de fraccionamiento con coordenadas UTM y sello de Catastro)",
+  "pro": "A minutos del centro de Caacupé, con frente sobre la ruta y sobre calles laterales. Título al día y plano georreferenciado. Se puede comprar una sola fracción.",
+  "contra": "Son dos fracciones separadas por la ruta, no un solo paño.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/EZ9XyBhEjiHvLRX37",
+  "lat": -25.376278,
+  "lng": -57.110833,
+  "fotos": [
+   {
+    "s": "img/14-caacupe-plano.jpg",
+    "p": "Plano: se venden las fracciones B-1 y B-2",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "piribebuy-ojopol",
+  "nombre": "Piribebuy · Compañía Ojopol",
+  "zona": "cordillera",
+  "zonaNombre": "Cordillera",
+  "lugar": "Piribebuy",
+  "ha": 15,
+  "supNota": "150.000 m²",
+  "medidas": "700 × 450 m aprox.",
+  "medidasNota": "Polígono irregular, con 100 m sobre calle (según plano) · con nacientes de agua",
+  "precioTxt": "Gs 1.125 millones",
+  "gs": true,
+  "usd": 187500,
+  "usdM2": 1.25,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir",
+  "tituloOK": true,
+  "geo": "En trámite en escribanía",
+  "pro": "Título listo para transferir. Tiene nacientes de agua. El aviso la ofrece para loteamiento.",
+  "contra": "El plano georreferenciado todavía está en la escribanía. Falta la distancia a la ruta asfaltada.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-25.536921,-56.956043",
+  "lat": -25.536921,
+  "lng": -56.956043,
+  "fotos": [
+   {
+    "s": "img/01-ojopol-foto.jpg",
+    "p": "Foto del terreno",
+    "plano": false
+   },
+   {
+    "s": "img/01-ojopol-plano.jpg",
+    "p": "Plano con medidas",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "coronel-oviedo",
+  "nombre": "Coronel Oviedo",
+  "zona": "caaguazu",
+  "zonaNombre": "Caaguazú",
+  "lugar": "Colonia Genaro Romero, a 1.000 m de la Ruta PY02",
+  "ha": 5.5,
+  "supNota": "Fracción B",
+  "medidas": "Unos 70 × 800 m",
+  "medidasNota": "Franja larga y angosta, con salida a dos calles",
+  "precioTxt": "Gs 430 millones",
+  "gs": true,
+  "usd": 71667,
+  "usdM2": 1.3,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir, según la asesora",
+  "tituloOK": true,
+  "geo": "Sí (plano con coordenadas, sellado por Catastro municipal)",
+  "pro": "Salida a dos calles y plano con coordenadas, sellado por Catastro municipal. A 1.000 m de la Ruta PY02.",
+  "contra": "Es una franja angosta y larga. Tiene una construcción precaria.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-25.4530909,-56.4963732",
+  "lat": -25.4530909,
+  "lng": -56.4963732,
+  "fotos": [
+   {
+    "s": "img/05-oviedo-foto.jpg",
+    "p": "Foto del frente",
+    "plano": false
+   },
+   {
+    "s": "img/05-oviedo-plano.jpg",
+    "p": "Plano de la Fracción B",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "nueva-colombia",
+  "nombre": "Nueva Colombia",
+  "zona": "cordillera",
+  "zonaNombre": "Cordillera",
+  "lugar": "A 1,3 km de la ruta Nueva Colombia – Loma Grande",
+  "ha": 6.6,
+  "supNota": "",
+  "medidas": "100 × 666 m",
+  "medidasNota": "",
+  "precioTxt": "Gs 792 millones",
+  "gs": true,
+  "usd": 132000,
+  "usdM2": 2,
+  "precioNota": "",
+  "precioAntTxt": "Antes: Gs 130 millones la hectárea",
+  "tit": "Listo para transferir",
+  "tituloOK": true,
+  "geo": "Sí",
+  "pro": "Totalmente plana, con forma regular, título listo para transferir y plano georreferenciado.",
+  "contra": "Desde la ruta son unos 500 m de empedrado y 800 m de camino de arena. A confirmar la superficie exacta: 100 × 666 m dan 6,66 ha.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/LCsw7aeXztunQQCm8",
+  "lat": -25.145556,
+  "lng": -57.269917,
+  "fotos": [
+   {
+    "s": "img/02-nueva-colombia.jpg",
+    "p": "Foto del lugar",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "paraguari-yoybyty",
+  "nombre": "Paraguarí · Yoybyty",
+  "zona": "paraguari",
+  "zonaNombre": "Paraguarí",
+  "lugar": "Zona Yoybyty, Paraguarí · sobre Calle Alon",
+  "ha": 15,
+  "supNota": "Lotes 9, 10 y 11, contiguos, de 5 ha cada uno. En total se venden 25 ha en 6 lotes: se suman el 5 (5 ha) y el 13 y el 26 (2,5 ha cada uno), que no son contiguos",
+  "medidas": "Unos 430 × 307–388 m",
+  "medidasNota": "Los tres lotes juntos, con unos 430 m sobre Calle Alon. Cada lote tiene entre 130 y 159 m de frente. Medidas aproximadas, leídas del plano",
+  "precioTxt": "Gs 1.125 millones",
+  "gs": true,
+  "usd": 187500,
+  "usdM2": 1.25,
+  "precioNota": "Por las 15 ha contiguas · las 25 ha en paquete: Gs 1.500 millones",
+  "precioAntTxt": "",
+  "tit": "En regla, listo para transferencia inmediata",
+  "tituloOK": true,
+  "geo": "Plano con rumbos y medidas; a confirmar si es georreferenciado",
+  "pro": "Título listo para transferencia inmediata. Se puede comprar por lotes de 5 ha, o las 25 ha con descuento.",
+  "contra": "No es un solo paño de 25 ha: los lotes 9, 10 y 11 son contiguos (15 ha); el 5, el 13 y el 26 quedan separados por lotes de otros dueños o por la calle. Falta confirmar si el plano es georreferenciado y a cuánto queda de la ruta asfaltada.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-25.582600,-57.204769",
+  "lat": -25.5826,
+  "lng": -57.204769,
+  "fotos": [
+   {
+    "s": "img/15-paraguari-plano.jpg",
+    "p": "Plano: se venden los lotes 5, 9, 10, 11, 13 y 26",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "yaguaron-km-65",
+  "nombre": "Yaguarón",
+  "zona": "paraguari",
+  "zonaNombre": "Paraguarí",
+  "lugar": "Ruta PY01, km 65, Yaguarón",
+  "ha": 7.2717,
+  "supNota": "",
+  "medidas": "2 accesos sobre ruta: 14,42 m y 2,50 m",
+  "medidasNota": "Lote largo y angosto, según plano georreferenciado",
+  "precioTxt": "Gs 1.900 millones",
+  "gs": true,
+  "usd": 316667,
+  "usdM2": 4.35,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "3 de 4 fracciones listas; la cuarta en inscripción",
+  "tituloOK": true,
+  "geo": "Sí (plano unificado)",
+  "pro": "Sobre la Ruta PY01, totalmente plano, con luz, pozo artesiano y alambrado. Viene con plano georreferenciado e informe de topografía.",
+  "contra": "Accesos angostos sobre la ruta (14,42 m y 2,50 m), lo que complica un loteo. No está vacío: tiene invernadero, una construcción de 60 m² y un tinglado. Son cuatro fracciones: tres con documentación lista y una todavía en inscripción en el Registro Unificado Nacional.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/SeVbesdYSe4UGFrS8",
+  "lat": -25.596914,
+  "lng": -57.208996,
+  "fotos": [
+   {
+    "s": "img/04-yaguaron.jpg",
+    "p": "Foto del terreno",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "eusebio-ayala",
+  "nombre": "Eusebio Ayala",
+  "zona": "cordillera",
+  "zonaNombre": "Cordillera",
+  "lugar": "Barrio Cerro Porteño, sobre el arroyo Piribebuy",
+  "ha": 14.46,
+  "supNota": "",
+  "medidas": "538 × 340 m",
+  "medidasNota": "538 m sobre calle pública al norte y 340 m sobre calle pública al oeste; 400 m sobre el arroyo",
+  "precioTxt": "Gs 1.540 millones",
+  "gs": true,
+  "usd": 256667,
+  "usdM2": 1.78,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Con matrícula, según el plano",
+  "tituloOK": false,
+  "geo": "Sí (plano georreferenciado según título)",
+  "pro": "El aviso la ofrece para loteamiento. Está entre Caacupé y Piribebuy, sobre el arroyo Piribebuy.",
+  "contra": "A confirmar que el título esté listo para transferir. El plano georreferenciado se está actualizando en Catastro.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/M99q1Sfip1TRaVec9",
+  "lat": -25.452389,
+  "lng": -56.968444,
+  "fotos": [
+   {
+    "s": "img/03-eusebio-plano.jpg",
+    "p": "Plano georreferenciado",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "ita-arruai",
+  "nombre": "Itá · Arrua’i",
+  "zona": "central",
+  "zonaNombre": "Central",
+  "lugar": "A 3–5 km de la Ruta PY01, unos 45 minutos de Asunción",
+  "ha": 17.9998,
+  "supNota": "17 ha 7.998 m² según Catastro",
+  "medidas": "346,40 × 519,60 m",
+  "medidasNota": "Rectángulo regular, según certificado catastral · alambrada en todo el perímetro",
+  "precioTxt": "USD 750.000",
+  "gs": false,
+  "usd": 750000,
+  "usdM2": 4.17,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Al día, según la asesora",
+  "tituloOK": true,
+  "geo": "En trámite (pedido hace un mes y medio)",
+  "pro": "A unos 45 minutos de Asunción. Es un rectángulo regular, limpio y alambrado, con el título al día.",
+  "contra": "El plano georreferenciado está en trámite. Tiene casa principal.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/LbE5nQBq5xbQ71M88",
+  "lat": -25.552854,
+  "lng": -57.367618,
+  "fotos": [
+   {
+    "s": "img/16-ita.jpg",
+    "p": "Foto del terreno",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "transchaco-km-422",
+  "nombre": "Transchaco km 422",
+  "zona": "boqueron",
+  "zonaNombre": "Boquerón (Chaco)",
+  "lugar": "A 500 m de la rotonda de Yalve Sanga y a 2 km del cruce de Villa Boquerón",
+  "ha": 21.2841,
+  "supNota": "Fracción 2 (resto) de un total de 26,28 ha",
+  "medidas": "260 × 1.000–1.050 m",
+  "medidasNota": "Acceso propio de 20 m sobre la ruta; detrás de una fracción de 5 ha (239 × 210 m) que da al frente",
+  "precioTxt": "USD 1.702.700",
+  "gs": false,
+  "usd": 1702728,
+  "usdM2": 8,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Título privado inscripto, sin gravámenes",
+  "tituloOK": true,
+  "geo": "Sí (plano georreferenciado de fraccionamiento, 27/11/2026)",
+  "pro": "Título inscripto y sin gravámenes. Adelante se instala un punto de venta comercial que le va a dar movimiento a la zona.",
+  "contra": "El acceso sobre la ruta es de solo 20 m: el terreno queda detrás de una fracción de 5 ha que da al frente.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-22.585722,-59.819472",
+  "lat": -22.585722,
+  "lng": -59.819472,
+  "fotos": [
+   {
+    "s": "img/07-km422-plano.jpg",
+    "p": "Plano del lote completo (26,28 ha); se vende el resto de 21,28 ha",
+    "plano": true
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "caaguazu-ruta-repatriacion",
+  "nombre": "Caaguazú",
+  "zona": "caaguazu",
+  "zonaNombre": "Caaguazú",
+  "lugar": "Sobre la ruta Caaguazú – Repatriación",
+  "ha": 12.995,
+  "supNota": "12 ha + 9.950 m²",
+  "medidas": "320 m de frente",
+  "medidasNota": "Fondo según plano",
+  "precioTxt": "Gs 1.900 millones",
+  "gs": true,
+  "usd": 316667,
+  "usdM2": 2.44,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir, impuestos al día",
+  "tituloOK": true,
+  "geo": "Sí",
+  "pro": "Sobre ruta, con 320 m de frente, título para transferir, impuestos al día y plano georreferenciado.",
+  "contra": "Tiene casa principal y casa de cuidador, así que no está vacío. Unas 2 ha son estero, según la asesora. El plano muestra un acceso provisorio y una calle futura.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-25.515526,-55.995564",
+  "lat": -25.515526,
+  "lng": -55.995564,
+  "fotos": [
+   {
+    "s": "img/06-caaguazu.jpg",
+    "p": "Foto del terreno",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "benjamin-aceval",
+  "nombre": "Benjamín Aceval",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "A 4 km de la ruta principal",
+  "ha": 11,
+  "supNota": "",
+  "medidas": "100 × 1.100 m",
+  "medidasNota": "",
+  "precioTxt": "Gs 1.650 millones",
+  "gs": true,
+  "usd": 275000,
+  "usdM2": 2.5,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir, a nombre del propietario",
+  "tituloOK": true,
+  "geo": "Sí (según la asesora)",
+  "pro": "Título listo para transferir y plano georreferenciado. Tiene luz, dos tajamares y una laguna natural de media hectárea.",
+  "contra": "Está a 4 km de la ruta y es angosta y muy larga para lotear. La asesora confirmó que tiene plano georreferenciado; falta recibirlo.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/vVUvdqURtr2WuRTMA",
+  "lat": -25.003357,
+  "lng": -57.596181,
+  "fotos": [
+   {
+    "s": "img/08-aceval.jpg",
+    "p": "Foto de drone",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "chacoi-puente-rio-negro",
+  "nombre": "Chaco’i · Puente Río Negro",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "A 600 m de la cabecera del puente y 500 m del acceso a Nanawa",
+  "ha": 10,
+  "supNota": "",
+  "medidas": "Según plano",
+  "medidasNota": "Superficie 10 ha en el plano georreferenciado",
+  "precioTxt": "Gs 1.300 millones",
+  "gs": true,
+  "usd": 216667,
+  "usdM2": 2.17,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir",
+  "tituloOK": true,
+  "geo": "Sí",
+  "pro": "A 600 m de la cabecera del puente nuevo, con título listo para transferir y plano georreferenciado.",
+  "contra": "Según la asesora, toda la zona de Nanawa se inunda cuando la creciente es muy alta. Para lotear es un riesgo importante.",
+  "alerta": "Zona inundable",
+  "maps": "https://maps.app.goo.gl/EZ5vSqraFdMEZhxL7",
+  "lat": -25.271222,
+  "lng": -57.693611,
+  "fotos": [
+   {
+    "s": "img/09-rio-negro.jpg",
+    "p": "Vista satelital con la ubicación",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "chacoi-nanawa",
+  "nombre": "Chaco’i · Nanawa",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "Pasando el cruce de la Ruta PY12, mano izquierda",
+  "ha": 20,
+  "supNota": "",
+  "medidas": "200 × 1.000 m",
+  "medidasNota": "200 m de frente sobre calle pública, según el plano",
+  "precioTxt": "Gs 5.000 millones",
+  "gs": true,
+  "usd": 833333,
+  "usdM2": 4.17,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Inscripto en Registros Públicos, según informe pericial",
+  "tituloOK": false,
+  "geo": "Sí (plano con coordenadas e informe pericial de 2023)",
+  "pro": "Sobre el corredor a Falcón – Clorinda. El aviso la ofrece para loteamiento y la describe como terreno alto.",
+  "contra": "A confirmar que el título esté listo para transferir. El plano tiene una observación: falta la línea del lado sur. El aviso dice sobre ruta y el plano dice calle pública. Otra asesora de la zona dice que Nanawa se inunda con crecientes altas.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/917BRW6aZMgFPcfi8",
+  "lat": null,
+  "lng": null,
+  "fotos": [
+   {
+    "s": "img/10-nanawa.jpg",
+    "p": "Vista satelital con el polígono",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "jose-falcon",
+  "nombre": "José Falcón",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "Barrio San Ramón, sobre la ruta Asunción – Falcón (Chaco’i)",
+  "ha": 6.75,
+  "supNota": "6 ha 7.500 m² según el plano (Fracción E)",
+  "medidas": "109 m de frente × 250 m de fondo",
+  "medidasNota": "Polígono de seis lados según el plano: frente 108,95 m, fondo 250 m, costados de 295,52 m y 263 m, y un quiebre de 150 m y 100 m",
+  "precioTxt": "USD 1.012.500",
+  "gs": false,
+  "usd": 1012500,
+  "usdM2": 15,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "En regla, listo para transferir",
+  "tituloOK": true,
+  "geo": "Sí (plano de fraccionamiento con coordenadas UTM y sello de Catastro, abril 2019)",
+  "pro": "Zona de mucho crecimiento frente a Asunción, con título y plano listos.",
+  "contra": "Tiene forma de L: el frente propio es de 108,95 m porque adelante, sobre el mismo frente, hay tres fracciones de 5.000 m² que ya se transfirieron a terceros. El plano es de 2019.",
+  "alerta": "",
+  "maps": "https://maps.google.com/?q=-25.217564,-57.671776",
+  "lat": -25.217564,
+  "lng": -57.671776,
+  "fotos": [
+   {
+    "s": "img/11-jose-falcon.jpg",
+    "p": "Vista satelital: el terreno es el del punto verde",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "chacoi-frente-a-rialto",
+  "nombre": "Chaco’i · frente a Rialto",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "Sobre la ruta a Puerto Falcón, distrito de José Falcón",
+  "ha": 13.8783,
+  "supNota": "138.783 m² vendibles",
+  "medidas": "312 m de frente × 666–691 m",
+  "medidasNota": "Según plano · cota alta y plana",
+  "precioTxt": "USD 3.192.009",
+  "gs": false,
+  "usd": 3192009,
+  "usdM2": 23,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir, documentos en regla",
+  "tituloOK": true,
+  "geo": "Plano con rumbos y medidas",
+  "pro": "Sobre ruta, frente a Rialto, alta y plana.",
+  "contra": "Tiene precio de desarrollo urbano, no de loteo económico. El plano tiene rumbos y medidas; a confirmar si es el georreferenciado.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/PW5RDAQtMXmpVWe88",
+  "lat": null,
+  "lng": null,
+  "fotos": [
+   {
+    "s": "img/12-rialto.jpg",
+    "p": "Foto del frente sobre la ruta",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ },
+ {
+  "id": "villa-hayes-rio-verde",
+  "nombre": "Villa Hayes · Río Verde",
+  "zona": "hayes",
+  "zonaNombre": "Presidente Hayes",
+  "lugar": "Calle Conquistador, zona Río Verde, a 1,3 km de la ruta",
+  "ha": 12,
+  "supNota": "2 fracciones: 6,96 ha y 5,04 ha",
+  "medidas": "Aprox. 458 × 270–299 m",
+  "medidasNota": "Según plano de fraccionamiento",
+  "precioTxt": "Gs 6.000 millones",
+  "gs": true,
+  "usd": 1000000,
+  "usdM2": 8.33,
+  "precioNota": "",
+  "precioAntTxt": "",
+  "tit": "Listo para transferir",
+  "tituloOK": true,
+  "geo": "Plano de fraccionamiento con coordenadas",
+  "pro": "Terreno alto (según la colega no se inunda), título listo y forma regular. Atrás hay un country club en desarrollo.",
+  "contra": "Calle de tierra (hay proyecto de asfalto) y sin agua de la ESSAP: solo un tajamar chico.",
+  "alerta": "",
+  "maps": "https://maps.app.goo.gl/bKgJvEitn7mhmGqU7",
+  "lat": -25.064879,
+  "lng": -57.523236,
+  "fotos": [
+   {
+    "s": "img/13-rio-verde.jpg",
+    "p": "Vista aérea: el terreno es el polígono rosado de 12 ha",
+    "plano": false
+   }
+  ],
+  "alta": "2026-12-02",
+  "fuente": "Página Tierra Para Lotear (01/12/2026)"
+ }
+];
+// Regla de publicación: si a una ficha le falta un dato obligatorio, se oculta sola.
+const completo = t => !!t.nombre && !!t.zona && t.ha > 0 && !!t.medidas && t.usd > 0 && !!t.tit && t.tituloOK === true && !!t.maps && Array.isArray(t.fotos) && t.fotos.length >= 1 && !!t.pro && !!t.contra;
+const publicable = t => !t.oculto && completo(t);
+const VIS = TERRENOS.filter(publicable).sort((a, b) => a.usd - b.usd);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const usdTxt = n => "USD " + miles(n >= 10000 ? Math.round(n / 100) * 100 : n);
+const m2Txt = t => "USD " + t.usdM2.toFixed(2).replace(".", ",");
+const haTxt = t => String(Math.round(t.ha * 100) / 100).replace(".", ",") + " ha";
+const precioMain = t => t.precioTxt;
+const precioSub = t => t.gs ? "≈ " + usdTxt(t.usd) : "";
+const diasDesde = f => (Date.now() - new Date(f + "T12:00:00").getTime()) / 864e5;
+const esNuevo = t => t.alta > LANZAMIENTO && diasDesde(t.alta) <= 14;
+const linkFicha = t => BASE + "t/" + t.id + ".html";
+
+function ev(nombre) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: nombre, title: nombre, event: true }); } catch (e) {} }
+if (GC) { const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://" + GC + ".goatcounter.com/count"; document.head.appendChild(s); }
+
+// ---------- Filtros
+const F = { ha: "", zona: "", pmax: "", m2max: "" };
+const OPC = {
+  ha: [["", "Todas"], ["2-5", "2 a 5 ha"], ["5-10", "5 a 10 ha"], ["10-20", "10 a 20 ha"], ["20-", "Más de 20 ha"]],
+  pmax: [["", "Sin límite"], ["100000", "USD 100.000"], ["250000", "USD 250.000"], ["500000", "USD 500.000"], ["1000000", "USD 1.000.000"], ["2000000", "USD 2.000.000"]],
+  m2max: [["", "Sin límite"], ["2", "USD 2"], ["5", "USD 5"], ["10", "USD 10"], ["20", "USD 20"]]
+};
+function leerUrl() {
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  for (const k of Object.keys(F)) { const v = q.get(k); if (v && /^[a-z0-9.\-]{1,20}$/i.test(v)) F[k] = v; }
+  if (F.ha && !OPC.ha.some(o => o[0] === F.ha)) { const [a, b] = F.ha.split("-"); OPC.ha.push([F.ha, b ? a + " a " + b + " ha" : "Más de " + a + " ha"]); }
+  for (const k of ["pmax", "m2max"]) if (F[k] && !OPC[k].some(o => o[0] === F[k])) OPC[k].push([F[k], "USD " + miles(+F[k])]);
+  if (F.zona && !ZONAS.some(z => z.id === F.zona)) F.zona = "";
+}
+function armarSelects() {
+  const zonasCon = ZONAS.filter(z => VIS.some(t => t.zona === z.id));
+  const set = (id, ops, val) => { const s = $(id); s.innerHTML = ops.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join(""); s.value = val; s.classList.toggle("on", !!val); };
+  set("#f-ha", OPC.ha, F.ha); set("#f-zona", [["", "Todas"]].concat(zonasCon.map(z => [z.id, z.nombre])), F.zona); set("#f-pmax", OPC.pmax, F.pmax); set("#f-m2max", OPC.m2max, F.m2max);
+}
+function filtrados() {
+  return VIS.filter(t => {
+    if (F.ha) { const [a, b] = F.ha.split("-"); if (t.ha < +a || (b && t.ha > +b)) return false; }
+    if (F.zona && t.zona !== F.zona) return false;
+    if (F.pmax && t.usd > +F.pmax) return false;
+    if (F.m2max && t.usdM2 > +F.m2max) return false;
+    return true;
+  });
+}
+function queryFiltros() { const p = Object.keys(F).filter(k => F[k]).map(k => k + "=" + encodeURIComponent(F[k])); return p.length ? "?" + p.join("&") : ""; }
+
+// ---------- Listado
+function etiquetas(t) { let h = ""; if (esNuevo(t)) h += "<span>Nuevo</span>"; if (t.precioAntTxt) h += "<span>Bajó de precio</span>"; if (t.alerta) h += `<span class="al">${esc(t.alerta)}</span>`; return h ? `<div class="etq">${h}</div>` : ""; }
+function card(t) {
+  const f = t.fotos[0];
+  return `<a class="card" href="#${t.id}"><div class="ph"><img loading="lazy" src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.plano ? ' class="plano"' : ""}>${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${m2Txt(t)}/m² · <strong>${esc(precioMain(t))}</strong></span></div></a>`;
+}
+function pintar() {
+  const l = filtrados();
+  $("#lista").innerHTML = l.length ? l.map(card).join("") : '<p class="vacio">No hay terrenos con esos filtros. Probá quitar alguno.</p>';
+  $("#cuenta").textContent = l.length + (l.length === 1 ? " terreno" : " terrenos") + " · del más barato al más caro";
+  $("#limpiar").hidden = !queryFiltros();
+  pintarMapa(l);
+}
+for (const k of Object.keys(F)) document.getElementById("f-" + k).addEventListener("change", e => { F[k] = e.target.value; e.target.classList.toggle("on", !!F[k]); ev("filtro-" + k + "-" + (F[k] || "todos")); pintar(); });
+$("#limpiar").addEventListener("click", () => { for (const k of Object.keys(F)) F[k] = ""; armarSelects(); pintar(); });
+function copiar(txt, ok) {
+  const fin = m => { const a = $("#aviso"); a.textContent = m; a.style.display = "block"; setTimeout(() => { a.style.display = "none"; }, 5000); };
+  try { navigator.clipboard.writeText(txt).then(() => fin(ok), () => fin(txt)); } catch (e) { fin(txt); }
+}
+$("#copiar-busqueda").addEventListener("click", () => { ev("copiar-busqueda"); copiar(BASE + queryFiltros(), "Link copiado"); });
+
+// ---------- Mapa
+let mapa = null, capa = null, sinFondo = false;
+function pintarMapa(l) {
+  const con = l.filter(t => t.lat != null);
+  if (!window.L) { $("#mapa").style.display = "none"; return; }
+  if (!mapa) {
+    mapa = L.map("mapa", { scrollWheelZoom: false, attributionControl: true });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Imágenes © Esri" })
+      .on("tileerror", () => { if (!sinFondo) { sinFondo = true; const n = $("#mapa-nota"); n.hidden = false; n.textContent = "El fondo satelital no cargó en esta vista. Los puntos marcan la ubicación de cada terreno."; } }).addTo(mapa);
+    capa = L.layerGroup().addTo(mapa);
+  }
+  capa.clearLayers();
+  con.forEach(t => L.circleMarker([t.lat, t.lng], { radius: 9, color: "#111714", weight: 2, fillColor: "#E3A440", fillOpacity: 1 }).bindTooltip(t.nombre + " · " + haTxt(t)).on("click", () => { location.hash = t.id; }).addTo(capa));
+  if (con.length) mapa.fitBounds(L.latLngBounds(con.map(t => [t.lat, t.lng])).pad(0.25), { maxZoom: 12 }); else mapa.setView([-25.3, -57.6], 7);
+  const faltan = l.length - con.length;
+  if (faltan > 0 && !sinFondo) { const n = $("#mapa-nota"); n.hidden = false; n.textContent = faltan + (faltan === 1 ? " terreno de la lista no está en el mapa" : " terrenos de la lista no están en el mapa") + ": su ubicación está en la ficha."; }
+  else if (!sinFondo) $("#mapa-nota").hidden = true;
+}
+
+// ---------- Ficha
+function ficha(t) {
+  const n = t.fotos.length;
+  const figs = t.fotos.map((f, i) => `<figure><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(f.p)}${n > 1 ? " · " + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
+  const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
+  const msj = `Hola Max, me interesa el terreno de ${haTxt(t)} en ${t.nombre}. ${linkFicha(t)}`;
+  return `<div class="gal"><div class="gal-top"><a class="pill" href="#terrenos">← Terrenos</a><button class="pill" type="button" id="copiar-ficha">Copiar link</button></div>
+  ${n > 1 ? '<button class="gal-nav prev" type="button" aria-label="Foto anterior">‹</button><button class="gal-nav next" type="button" aria-label="Foto siguiente">›</button>' : ""}
+  <div class="gal-sc" id="gal">${figs}</div></div>
+  <div class="f-in">
+    <div>${tags ? `<div class="tags" style="margin-bottom:8px">${tags}</div>` : ""}<h2>${esc(t.nombre)}</h2><div class="lugar">${esc(t.lugar)} · ${esc(t.zonaNombre)}</div></div>
+    <div class="nums">
+      <div><small>Superficie</small><strong>${haTxt(t)}</strong><em>${esc(t.supNota || miles(t.ha * 10000) + " m²")}</em></div>
+      <div><small>Precio</small><strong>${esc(precioMain(t))}</strong><em>${esc([precioSub(t), t.precioAntTxt, t.precioNota].filter(Boolean).join(" · "))}</em></div>
+      <div><small>Por m²</small><strong>${m2Txt(t)}</strong><em>≈ Gs ${miles(Math.round(t.usdM2 * 6000 / 100) * 100)}</em></div>
+      <div><small>Medidas</small><strong style="font-size:18px">${esc(t.medidas)}</strong><em>${esc(t.medidasNota || "")}</em></div>
+    </div>
+    <div class="pc"><p><b class="ok">Lo bueno.</b> ${esc(t.pro)}</p><p><b class="no">Lo que hay que saber.</b> ${esc(t.contra)}</p></div>
+    <div class="filas">
+      <div><span>Título</span><span>${esc(t.tit)}<small>Informado por el asesor captador</small></span></div>
+      <div><span>Plano georreferenciado</span><span>${esc(t.geo || "Sin dato")}</span></div>
+      <div><span>Ubicación</span><span><a href="${esc(t.maps)}" target="_blank" rel="noopener" id="ver-maps">Abrir en Google Maps</a></span></div>
+    </div>
+    <p class="fuente">Datos informados por el propietario o su asesor. Antes de avanzar se pide el informe de dominio. Guaraníes convertidos a Gs 6.000 por dólar.</p>
+    <p class="fuente"><b style="color:var(--ink)">Max Mendelzon · Century 21 Wilson-Chihan</b></p>
+  </div>
+  <div class="wa-bar"><a id="wa-btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msj)}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>`;
+}
+function ruta() {
+  const id = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const t = VIS.find(x => x.id === id);
+  if (!t) { document.body.classList.remove("en-ficha"); document.title = "Tierra a la Vista Paraguay"; if (id === "terrenos") { const m = $("#terrenos"); if (m) m.scrollIntoView(); } if (mapa) setTimeout(() => mapa.invalidateSize(), 50); return; }
+  $("#ficha").innerHTML = ficha(t); document.body.classList.add("en-ficha"); window.scrollTo(0, 0);
+  document.title = t.nombre + " · " + haTxt(t) + " · Tierra a la Vista Paraguay"; ev("terreno-" + t.id);
+  const g = $("#gal"), mover = d => g.scrollBy({ left: d * g.clientWidth, behavior: "smooth" });
+  const p = document.querySelector(".gal-nav.prev"), s = document.querySelector(".gal-nav.next");
+  if (p) { p.addEventListener("click", () => mover(-1)); s.addEventListener("click", () => mover(1)); }
+  g.addEventListener("click", e => { if (e.target.tagName === "IMG") { const v = $("#visor"); v.querySelector("img").src = e.target.src; v.querySelector("img").alt = e.target.alt; v.classList.add("on"); } });
+  $("#wa-btn").addEventListener("click", () => ev("whatsapp-" + t.id));
+  $("#ver-maps").addEventListener("click", () => ev("maps-" + t.id));
+  $("#copiar-ficha").addEventListener("click", () => { ev("copiar-" + t.id); copiar(linkFicha(t), "Link copiado"); });
+}
+$("#visor").addEventListener("click", () => $("#visor").classList.remove("on"));
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#visor").classList.remove("on"); const g = $("#gal"); if (g && document.body.classList.contains("en-ficha")) { if (e.key === "ArrowLeft") g.scrollBy({ left: -g.clientWidth, behavior: "smooth" }); if (e.key === "ArrowRight") g.scrollBy({ left: g.clientWidth, behavior: "smooth" }); } });
+window.addEventListener("hashchange", ruta);
+leerUrl(); armarSelects(); pintar(); ruta();
+</script>
+</body>
+</html>
