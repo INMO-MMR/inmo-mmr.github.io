@@ -612,7 +612,7 @@ const TERRENOS = [
   "tituloOK": true,
   "geo": "Sí (según la asesora)",
   "pro": "Título listo para transferir y plano georreferenciado. Tiene luz, dos tajamares y una laguna natural de media hectárea.",
-  "contra": "Está a 4 km de la ruta. Mide 100 × 1.100 m. La asesora confirmó que tiene plano georreferenciado; falta recibirlo.",
+  "contra": "Está a 4 km de la ruta. Mide 100 × 1.100 m.",
   "alerta": "",
   "maps": "https://maps.app.goo.gl/vVUvdqURtr2WuRTMA",
   "lat": -25.003357,
@@ -1104,7 +1104,7 @@ const TERRENOS = [
   "tituloOK": true,
   "geo": "",
   "pro": "Sobre la Av. Wenceslao López, a pasos del anfiteatro José Asunción Flores. Vista panorámica al lago, según el asesor captador.",
-  "contra": "Por ahora solo mostramos la ubicación en el mapa; las fotos del terreno están pedidas.",
+  "contra": "Mide 75 m de frente sobre la avenida por 225 m de fondo.",
   "alerta": "",
   "maps": "https://maps.app.goo.gl/9AFMX1qrb6UkTGoS7",
   "lat": -25.317197,
@@ -1508,7 +1508,7 @@ function ficha(t) {
     <div class="pc"><p><b class="ok">Lo bueno.</b> ${esc(t.pro)}</p><p><b class="no">Lo que hay que saber.</b> ${esc(t.contra)}</p></div>
     <div class="filas">
       <div><span>Título</span><span>${esc(t.tit)}<small>Informado por el asesor captador</small></span></div>
-      <div><span>Plano georreferenciado</span><span>${esc(t.geo || "Sin dato")}${tienePlano ? "" : "<small>Todavía no lo tenemos para mostrar: se lo pedimos al asesor</small>"}</span></div>
+      ${t.geo ? `<div><span>Plano georreferenciado</span><span>${esc(t.geo)}</span></div>` : (tienePlano ? `<div><span>Plano</span><span>Con medidas, entre las fotos</span></div>` : "")}
       <div><span>Ubicación</span><span><a href="${esc(t.maps)}" target="_blank" rel="noopener" id="ver-maps">Abrir en Google Maps</a></span></div>
     </div>
     ${t.lat != null ? '<div id="mini" class="mini" role="region" aria-label="Ubicación del terreno"></div><p class="fuente" style="margin-top:-10px">Ubicación según el pin que pasó el asesor. Las medidas exactas son las del plano.</p>' : ""}
