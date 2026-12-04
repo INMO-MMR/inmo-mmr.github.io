@@ -83,6 +83,8 @@ body.en-ficha #ficha{display:block}
 .gal-sc figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;position:relative;height:min(62vh,460px);background:#F4F2ED}
 .gal-sc img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-sc img.plano{object-fit:contain}
+.vid{margin:14px 0 4px}.vid video{width:100%;max-height:70vh;border-radius:14px;background:#111714;display:block}.vid small{display:block;margin-top:6px;opacity:.7;font-size:13px}
+.ytl{display:inline-block;margin:12px 0 4px;padding:10px 14px;border:1px solid currentColor;border-radius:999px;font-weight:600;text-decoration:none;color:inherit;font-size:14px}
 .gal-sc figcaption{position:absolute;left:10px;bottom:10px;background:rgba(17,23,20,.8);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px}
 .gal-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
 .pill{background:rgba(17,23,20,.8);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
@@ -193,6 +195,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -260,6 +264,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -302,6 +308,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "img/v-coronel-oviedo.mp4",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -354,6 +362,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -391,6 +401,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -468,6 +480,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -505,6 +519,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -602,6 +618,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -639,6 +657,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -686,6 +706,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -793,6 +815,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -830,6 +854,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -867,6 +893,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -904,6 +932,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -956,6 +986,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1013,6 +1045,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1055,6 +1089,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1092,6 +1128,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1134,6 +1172,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1171,6 +1211,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1218,6 +1260,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1255,6 +1299,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1307,6 +1353,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1354,6 +1402,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "https://youtu.be/1YqS5YYzjdQ",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1391,6 +1441,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1433,6 +1485,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "img/v-mra-bernardino-caballero.mp4",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1475,6 +1529,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1517,6 +1573,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1574,6 +1632,8 @@ const TERRENOS = [
     "plano": true
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1621,6 +1681,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  },
@@ -1663,6 +1725,8 @@ const TERRENOS = [
     "plano": false
    }
   ],
+  "video": "",
+  "yt": "",
   "alta": "2026-12-02",
   "fuente": "Página Tierra Para Lotear (01/12/2026)"
  }
@@ -1805,6 +1869,7 @@ function ficha(t) {
       <div><small>Por m²</small><strong>${m2Txt(t)}</strong><em>≈ Gs ${miles(Math.round(t.usdM2 * 6000 / 100) * 100)}</em></div>
       <div><small>Medidas</small><strong style="font-size:18px">${esc(t.medidas)}</strong><em>${esc(t.medidasNota || "")}</em></div>
     </div>
+    ${t.video ? `<div class="vid"><video controls preload="none" playsinline poster="img/p/${t.id}.jpg?v=2" src="${esc(t.video)}"></video><small>Video del terreno</small></div>` : ""}${t.yt ? `<a class="ytl" href="${esc(t.yt)}" target="_blank" rel="noopener">▶ Ver el video con dron en YouTube</a>` : ""}
     <div class="pc"><p><b class="ok">Lo bueno.</b> ${esc(t.pro)}</p><p><b class="no">Lo que hay que saber.</b> ${esc(t.contra)}</p></div>
     <div class="filas">
       <div><span>Título</span><span>${esc(t.tit)}<small>Informado por el asesor captador</small></span></div>
