@@ -1481,7 +1481,7 @@ function queryFiltros() { const p = Object.keys(F).filter(k => F[k]).map(k => k 
 // ---------- Listado
 function etiquetas(t) { let h = ""; if (esNuevo(t)) h += "<span>Nuevo</span>"; if (t.precioAntTxt) h += "<span>Bajó de precio</span>"; if (t.alerta) h += `<span class="al">${esc(t.alerta)}</span>`; return h ? `<div class="etq">${h}</div>` : ""; }
 function card(t) {
-  return `<a class="card" href="#${t.id}"><div class="ph pt"><img loading="lazy" src="img/p/${t.id}.jpg" alt="${esc(t.nombre)}">${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${m2Txt(t)}/m² · <strong>${esc(precioMain(t))}</strong></span></div></a>`;
+  return `<a class="card" href="#${t.id}"><div class="ph pt"><img loading="lazy" src="img/p/${t.id}.jpg?v=2" alt="${esc(t.nombre)}">${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${m2Txt(t)}/m² · <strong>${esc(precioMain(t))}</strong></span></div></a>`;
 }
 function pintar() {
   const l = filtrados();
@@ -1549,7 +1549,7 @@ document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click"
 
 // ---------- Ficha
 function ficha(t) {
-  const fotos = [{ s: "img/p/" + t.id + ".jpg", p: "Portada", pt: true }].concat(t.fotos);
+  const fotos = [{ s: "img/p/" + t.id + ".jpg?v=2", p: "Portada", pt: true }].concat(t.fotos);
   const n = fotos.length;
   const figs = fotos.map((f, i) => `<figure${f.pt ? ' class="fpt"' : ""}><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.pt ? ' class="pt"' : f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${f.pt ? "" : esc(f.p)}${n > 1 ? (f.pt ? "" : " · ") + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
   const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
