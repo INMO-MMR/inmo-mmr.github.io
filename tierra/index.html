@@ -60,6 +60,10 @@ h1 span{color:var(--acc)}
 .card .ph{position:relative;aspect-ratio:16/10;background:#F4F2ED;overflow:hidden}
 .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .card .ph img.plano{object-fit:contain}
+.card .ph.pt{aspect-ratio:1200/630;background:#111714}
+.gal-sc img.pt{object-fit:contain;background:#111714}
+.gal-sc figure.fpt{background:#111714}
+.gal-sc figure.fpt figcaption{left:auto;right:10px}
 .card .tx{padding:0 16px;display:flex;flex-direction:column;gap:2px}
 .card b{font-family:var(--disp);font-size:24px;line-height:1.1}
 .card .ln{color:var(--mut)}
@@ -1477,8 +1481,7 @@ function queryFiltros() { const p = Object.keys(F).filter(k => F[k]).map(k => k 
 // ---------- Listado
 function etiquetas(t) { let h = ""; if (esNuevo(t)) h += "<span>Nuevo</span>"; if (t.precioAntTxt) h += "<span>Bajó de precio</span>"; if (t.alerta) h += `<span class="al">${esc(t.alerta)}</span>`; return h ? `<div class="etq">${h}</div>` : ""; }
 function card(t) {
-  const f = t.fotos[0];
-  return `<a class="card" href="#${t.id}"><div class="ph"><img loading="lazy" src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.plano ? ' class="plano"' : ""}>${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${m2Txt(t)}/m² · <strong>${esc(precioMain(t))}</strong></span></div></a>`;
+  return `<a class="card" href="#${t.id}"><div class="ph pt"><img loading="lazy" src="img/p/${t.id}.jpg" alt="${esc(t.nombre)}">${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${m2Txt(t)}/m² · <strong>${esc(precioMain(t))}</strong></span></div></a>`;
 }
 function pintar() {
   const l = filtrados();
@@ -1546,8 +1549,9 @@ document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click"
 
 // ---------- Ficha
 function ficha(t) {
-  const n = t.fotos.length;
-  const figs = t.fotos.map((f, i) => `<figure><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${esc(f.p)}${n > 1 ? " · " + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
+  const fotos = [{ s: "img/p/" + t.id + ".jpg", p: "Portada", pt: true }].concat(t.fotos);
+  const n = fotos.length;
+  const figs = fotos.map((f, i) => `<figure${f.pt ? ' class="fpt"' : ""}><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.pt ? ' class="pt"' : f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${f.pt ? "" : esc(f.p)}${n > 1 ? (f.pt ? "" : " · ") + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
   const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
   const tienePlano = t.fotos.some(f => f.plano);
   const msj = `Hola Max, me interesa el terreno de ${haTxt(t)} en ${t.nombre}${t.ref ? " (Ref. " + t.ref + ")" : ""}. ${linkFicha(t)}`;
