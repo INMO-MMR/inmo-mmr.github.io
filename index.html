@@ -472,6 +472,9 @@ const REF = (QS.get("r")||"").replace(/[^\w-]/g,"").slice(0,12);
 const HIJ = [["Estoy pensando poner mi casa","Mis papás están pensando poner su casa"],["Estoy pensando en vender mi casa","Mis papás están pensando en vender su casa"],["tengo una casa que estoy pensando","mis papás tienen una casa que están pensando"],["tengo una casa y me gustaría","mis papás tienen una casa y nos gustaría"],["Tengo una casa y me gustaría","Mis papás tienen una casa y nos gustaría"],["Tengo una casa","Mis papás tienen una casa"],["en cuánto podría venderla","en cuánto se podría vender"],["en mi zona","en su zona"],["Vi los departamentos","Vi los departamentos para mis papás"]];
 const voz = t => HIJOS ? HIJ.reduce((x,[a,b])=>x.split(a).join(b), t) : t;
 const conRef = t => !REF ? t : `${t} (ref ${REF})`;
+const CNT = k => { try{ fetch("https://abacus.jasoncameron.dev/hit/inmo-mmr-deptos/"+k.replace(/[^\w.-]/g,"").slice(0,64),{keepalive:true,mode:"no-cors"}).catch(()=>{}); }catch(e){} };
+const SRC = REF||"directo";
+const VISTO = new Set();
 const wa  = t => `https://wa.me/${WA}?text=${encodeURIComponent(conRef(voz(t)))}`;
 const tieneCasa = () => st.casa==="vender" || st.casa==="alquilar" || st.casa==="tasar";
 const ALQTXT = {solo:"solo en alquiler", opcion:"en alquiler con opción a compra", igual:"en alquiler"};
@@ -566,6 +569,7 @@ function route(){
   const m = location.hash.match(/^#depto-([a-z0-9-]+)$/);
   const d = m && DEPTOS.find(x=>x.id===m[1] && publicable(x));
   if (d){
+    if(!VISTO.has(d.id)){ VISTO.add(d.id); CNT("ficha-"+d.id); CNT("fichas-"+SRC); }
     st.scrollY = window.scrollY; st.vioDetalle = true;
     renderDetalle(d);
     $("vistaInicio").hidden=true; $("vistaDetalle").hidden=false;
@@ -657,6 +661,8 @@ if (HIJOS){
   $("fBarrio").previousElementSibling.textContent="¿En qué barrio está la casa?";
 }
 window.addEventListener("hashchange", route);
+CNT("visita-"+SRC);
+document.addEventListener("click",e=>{ const a=e.target.closest('a[href*="wa.me"]'); if(!a) return; const m=location.hash.match(/^#depto-([a-z0-9-]+)$/); CNT("wa-"+SRC); CNT("wa-"+(m?m[1]:"inicio")); },true);
 calc(); route();
 </script>
 <div id="lb" role="dialog" aria-label="Fotos"><div class="top"><span id="lbN"></span><button class="x" id="lbX">Cerrar ✕</button></div><div class="img"><img id="lbI" alt=""></div><div class="bot"><button id="lbP">‹ Anterior</button><button id="lbS">Siguiente ›</button></div></div>
