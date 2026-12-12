@@ -846,8 +846,8 @@ const TERRENOS = [
   "lugar": "A 600 m de la cabecera del puente y 500 m del acceso a Nanawa",
   "ha": 10,
   "supNota": "",
-  "medidas": "Según plano",
-  "medidasNota": "Superficie 10 ha en el plano georreferenciado",
+  "medidas": "100 m de frente por 1.000 m de fondo",
+  "medidasNota": "Según el plano georreferenciado de noviembre de 2023",
   "precioTxt": "Gs 1.300 millones",
   "gs": true,
   "usd": 216667,
@@ -859,16 +859,21 @@ const TERRENOS = [
   "tituloOK": true,
   "geo": "Sí",
   "pro": "A 600 m de la cabecera del puente nuevo, con plano georreferenciado.",
-  "contra": "Según la asesora, toda la zona de Nanawa se inunda cuando la creciente es muy alta.",
+  "contra": "El terreno está a unos 61 a 64 m sobre el nivel del mar, según el relieve satelital (SRTM, con margen de algunos metros). La asesora informa que toda la zona de Nanawa se inunda cuando la creciente es muy alta.",
   "alerta": "Zona inundable",
   "maps": "https://maps.app.goo.gl/EZ5vSqraFdMEZhxL7",
   "lat": -25.271222,
   "lng": -57.693611,
   "fotos": [
    {
-    "s": "img/09-rio-negro.jpg",
-    "p": "Vista satelital con la ubicación",
+    "s": "img/09-rio-negro-contorno.jpg",
+    "p": "Contorno del terreno según el plano georreferenciado, con el frente sobre la calle",
     "plano": false
+   },
+   {
+    "s": "img/09-rio-negro-croquis.jpg",
+    "p": "Croquis con medidas",
+    "plano": true
    }
   ],
   "video": "",
@@ -2490,7 +2495,7 @@ function queryFiltros() { const p = Object.keys(F).filter(k => F[k]).map(k => k 
 // ---------- Listado
 function etiquetas(t) { let h = ""; if (esNuevo(t)) h += "<span>Nuevo</span>"; if (t.precioAntTxt) h += "<span>Bajó de precio</span>"; if (t.alerta) h += `<span class="al">${esc(t.alerta)}</span>`; return h ? `<div class="etq">${h}</div>` : ""; }
 function card(t) {
-  return `<a class="card" href="#${t.id}"><div class="ph pt"><img loading="lazy" src="img/p/${t.id}.jpg?v=3" alt="${esc(t.nombre)}">${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${t.sinPrecio ? "" : m2Txt(t) + "/m² · "}<strong>${esc(precioMain(t))}</strong></span></div></a>`;
+  return `<a class="card" href="#${t.id}"><div class="ph pt"><img loading="lazy" src="img/p/${t.id}.jpg?v=4" alt="${esc(t.nombre)}">${etiquetas(t)}</div><div class="tx"><b>${esc(t.nombre)}</b><span class="ln">${haTxt(t)} · ${t.sinPrecio ? "" : m2Txt(t) + "/m² · "}<strong>${esc(precioMain(t))}</strong></span></div></a>`;
 }
 function pintar() {
   const l = filtrados();
@@ -2558,7 +2563,7 @@ document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click"
 
 // ---------- Ficha
 function ficha(t) {
-  const fotos = [{ s: "img/p/" + t.id + ".jpg?v=3", p: "Portada", pt: true }].concat(t.fotos);
+  const fotos = [{ s: "img/p/" + t.id + ".jpg?v=4", p: "Portada", pt: true }].concat(t.fotos);
   const n = fotos.length;
   const figs = fotos.map((f, i) => `<figure${f.pt ? ' class="fpt"' : ""}><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.pt ? ' class="pt"' : f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${f.pt ? "" : esc(f.p)}${n > 1 ? (f.pt ? "" : " · ") + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
   const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
@@ -2575,7 +2580,7 @@ function ficha(t) {
       <div><small>Por m²</small><strong>${t.sinPrecio ? "A consultar" : m2Txt(t)}</strong><em>${t.sinPrecio ? "" : "≈ Gs " + miles(Math.round(t.usdM2 * 6000 / 100) * 100)}</em></div>
       <div><small>Medidas</small><strong style="font-size:18px">${esc(t.medidas)}</strong><em>${esc(t.medidasNota || "")}</em></div>
     </div>
-    ${t.video ? `<div class="vid"><video controls preload="none" playsinline poster="img/p/${t.id}.jpg?v=3" src="${esc(t.video)}"></video><small>Video del terreno</small></div>` : ""}${t.yt ? `<a class="ytl" href="${esc(t.yt)}" target="_blank" rel="noopener">▶ Ver el video con dron en YouTube</a>` : ""}
+    ${t.video ? `<div class="vid"><video controls preload="none" playsinline poster="img/p/${t.id}.jpg?v=4" src="${esc(t.video)}"></video><small>Video del terreno</small></div>` : ""}${t.yt ? `<a class="ytl" href="${esc(t.yt)}" target="_blank" rel="noopener">▶ Ver el video con dron en YouTube</a>` : ""}
     <div class="pc"><p><b class="ok">Lo bueno.</b> ${esc(t.pro)}</p>${t.contra?`<p><b class="no">Lo que hay que saber.</b> ${esc(t.contra)}</p>`:''}</div>
     <div class="filas">
       ${t.geo ? `<div><span>Plano georreferenciado</span><span>${esc(t.geo)}</span></div>` : (tienePlano ? `<div><span>Plano</span><span>Con medidas, entre las fotos</span></div>` : "")}
