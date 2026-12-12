@@ -2404,7 +2404,7 @@ const TERRENOS = [
   "tituloOK": true,
   "geo": "",
   "pro": "Con 45,48 m de frente sobre la ruta Luque–Limpio, próximo a la fábrica de Amandau.",
-  "contra": "",
+  "contra": "Está a 5,9 km del aeropuerto Silvio Pettirossi, a 6,7 km del centro de Limpio y a 7,7 km del centro de Luque.",
   "alerta": "",
   "maps": "https://maps.app.goo.gl/EqvbdkV23rNqiuA26",
   "lat": -25.2219276,
@@ -2581,8 +2581,8 @@ function ficha(t) {
       ${t.geo ? `<div><span>Plano georreferenciado</span><span>${esc(t.geo)}</span></div>` : (tienePlano ? `<div><span>Plano</span><span>Con medidas, entre las fotos</span></div>` : "")}
       <div><span>Ubicación</span><span><a href="${esc(t.maps)}" target="_blank" rel="noopener" id="ver-maps">Abrir en Google Maps</a></span></div>
     </div>
-    ${t.lat != null ? '<div id="mini" class="mini" role="region" aria-label="Ubicación del terreno"></div><p class="fuente" style="margin-top:-10px">Ubicación según el pin que pasó el asesor. Las medidas exactas son las del plano.</p>' : ""}
-    <p class="fuente">Datos informados por el propietario o su asesor. Antes de avanzar se pide el informe de dominio. Guaraníes convertidos a Gs 6.000 por dólar.</p>
+    ${t.lat != null ? '<div id="mini" class="mini" role="region" aria-label="Ubicación del terreno"></div><p class="fuente" style="margin-top:-10px">Las medidas exactas son las del plano.</p>' : ""}
+    <p class="fuente">Antes de avanzar se pide el informe de dominio. Guaraníes convertidos a Gs 6.000 por dólar.</p>
     <p class="fuente"><b style="color:var(--ink)">Max Mendelzon · Century 21 Wilson-Chihan</b></p>
   </div>
   <div class="wa-bar"><a id="wa-btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msj)}" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>`;
