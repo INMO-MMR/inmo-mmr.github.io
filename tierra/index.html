@@ -3448,8 +3448,15 @@ document.querySelectorAll("[data-base]").forEach(b => b.addEventListener("click"
 }));
 
 // ---------- Ficha
+// La línea de ubicación no repite lo que ya dice el título: si casi todo está en el nombre, queda solo la zona.
+const LG_STOP = new Set(["los", "las", "del", "con", "una", "por", "sobre", "unos", "unas", "que", "casi", "esq"]);
+const lgToks = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(w => (w.length > 2 || /\d/.test(w)) && !LG_STOP.has(w));
+function lugarTxt(t) {
+  const a = [...new Set(lgToks(t.lugar))], b = new Set(lgToks(t.nombre + " " + t.zonaNombre));
+  return a.length && a.filter(w => b.has(w)).length / a.length >= 0.7 ? t.zonaNombre : t.lugar + " · " + t.zonaNombre;
+}
 function ficha(t) {
-  const fotos = [{ s: "img/p/" + t.id + ".jpg?v=5", p: "Portada", pt: true }].concat(t.fotos);
+  const fotos = t.fotos.some(f => !f.plano) ? t.fotos : [{ s: "img/p/" + t.id + ".jpg?v=5", p: "Portada", pt: true }].concat(t.fotos);
   const n = fotos.length;
   const figs = fotos.map((f, i) => `<figure${f.pt ? ' class="fpt"' : ""}><img src="${esc(f.s)}" alt="${esc(f.p + ": " + t.nombre)}"${f.pt ? ' class="pt"' : f.plano ? ' class="plano"' : ""}${i ? ' loading="lazy"' : ""}><figcaption>${f.pt ? "" : esc(f.p)}${n > 1 ? (f.pt ? "" : " · ") + (i + 1) + " de " + n : ""}</figcaption></figure>`).join("");
   const tags = (t.precioAntTxt ? ['<span class="tag">Bajó de precio</span>'] : []).concat(esNuevo(t) ? ['<span class="tag">Nuevo</span>'] : [], t.alerta ? [`<span class="tag al">${esc(t.alerta)}</span>`] : []).join("");
@@ -3459,7 +3466,7 @@ function ficha(t) {
   ${n > 1 ? '<button class="gal-nav prev" type="button" aria-label="Foto anterior">‹</button><button class="gal-nav next" type="button" aria-label="Foto siguiente">›</button>' : ""}
   <div class="gal-sc" id="gal">${figs}</div></div>
   <div class="f-in">
-    <div>${tags ? `<div class="tags" style="margin-bottom:8px">${tags}</div>` : ""}<h2>${esc(t.nombre)}</h2><div class="lugar">${esc(t.lugar)} · ${esc(t.zonaNombre)}</div>${t.ref ? `<div class="lugar" style="font-size:13px;opacity:.75">Ref. ${esc(t.ref)}</div>` : ""}</div>
+    <div>${tags ? `<div class="tags" style="margin-bottom:8px">${tags}</div>` : ""}<h2>${esc(t.nombre)}</h2><div class="lugar">${esc(lugarTxt(t))}</div>${t.ref ? `<div class="lugar" style="font-size:13px;opacity:.75">Ref. ${esc(t.ref)}</div>` : ""}</div>
     <div class="nums">
       <div><small>Superficie</small><strong>${haTxt(t)}</strong><em>${esc(t.supNota || miles(t.ha * 10000) + " m²")}</em></div>
       <div><small>Precio</small><strong>${esc(precioMain(t))}</strong><em>${t.sinPrecio ? "" : esc([precioSub(t), t.precioAntTxt, t.precioNota].filter(Boolean).join(" · "))}</em></div>
